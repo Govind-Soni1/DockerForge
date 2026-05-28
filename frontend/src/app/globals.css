@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/* ============================================= */
+/* DockerForge — Global Styles                   */
+/* Clean modern dark UI, functional clarity      */
+/* ============================================= */
+
+:root {
+  --bg-primary: #0a0a1a;
+  --bg-card: #111127;
+  --bg-card-hover: #16163a;
+  --bg-terminal: #0d0d1a;
+  --border-subtle: #1e1e3a;
+  --border-active: #3b82f6;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-green: #22c55e;
+  --accent-red: #ef4444;
+  --accent-yellow: #eab308;
+  --accent-purple: #8b5cf6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Card */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+.card:hover {
+  border-color: #2a2a4a;
+}
+
+/* Terminal / Logs Panel */
+.terminal {
+  background: var(--bg-terminal);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  padding: 1rem;
+  overflow-y: auto;
+  max-height: 400px;
+}
+
+.terminal .log-success { color: var(--accent-green); }
+.terminal .log-error { color: var(--accent-red); }
+.terminal .log-warning { color: var(--accent-yellow); }
+.terminal .log-info { color: var(--text-secondary); }
+.terminal .log-step { color: var(--accent-cyan); font-weight: 600; }
+.terminal .log-timestamp { color: var(--text-muted); margin-right: 0.5rem; }
+
+/* Dockerfile Viewer */
+.dockerfile-viewer {
+  background: var(--bg-terminal);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.8rem;
+  line-height: 1.8;
+  padding: 1rem;
+  overflow-x: auto;
+}
+.dockerfile-viewer .line-number {
+  color: var(--text-muted);
+  user-select: none;
+  min-width: 2rem;
+  text-align: right;
+  padding-right: 1rem;
+  display: inline-block;
+}
+.dockerfile-viewer .instruction {
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+.dockerfile-viewer .comment {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Status badge pulse (running only) */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.pulse-running {
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+/* Button base */
+.btn-primary {
+  background: var(--accent-blue);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #2563eb;
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Input */
+.input-dark {
+  background: var(--bg-terminal);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  color: var(--text-primary);
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+.input-dark:focus {
+  border-color: var(--accent-blue);
+}
+.input-dark::placeholder {
+  color: var(--text-muted);
+}

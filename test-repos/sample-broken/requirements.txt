@@ -1,0 +1,4 @@
+# Broken requirements — intentionally uses a non-existent package
+# This tests DockerForge's retry logic
+flask==3.0.3
+nonexistent-package-xyz==1.0.0

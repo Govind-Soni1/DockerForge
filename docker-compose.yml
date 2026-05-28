@@ -1,0 +1,56 @@
+# =============================================================================
+# DockerForge — Docker Compose
+# Runs both frontend (Next.js) and backend (FastAPI) services
+# =============================================================================
+# Usage:
+#   1. Copy .env.example to .env and set your OPENAI_API_KEY
+#   2. Run: docker compose up --build
+#   3. Frontend: http://localhost:3000
+#   4. Backend API: http://localhost:8000
+#   5. API Docs: http://localhost:8000/docs
+# =============================================================================
+
+services:
+  # --- Backend (FastAPI) ---
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o}
+      - MAX_RETRIES=${MAX_RETRIES:-3}
+      - MAX_REPO_SIZE_MB=${MAX_REPO_SIZE_MB:-500}
+      - MAX_FILE_COUNT=${MAX_FILE_COUNT:-5000}
+      - CLONE_TIMEOUT=${CLONE_TIMEOUT:-120}
+      - MAX_BUILD_TIME=${MAX_BUILD_TIME:-300}
+      - MAX_CONTAINER_RUNTIME=${MAX_CONTAINER_RUNTIME:-30}
+      - DOCKER_MEMORY_LIMIT=${DOCKER_MEMORY_LIMIT:-2g}
+      - DOCKER_CPU_LIMIT=${DOCKER_CPU_LIMIT:-2}
+      - FRONTEND_URL=http://localhost:3000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  # --- Frontend (Next.js) ---
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_API_URL=http://localhost:8000
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

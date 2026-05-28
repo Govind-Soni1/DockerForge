@@ -1,0 +1,95 @@
+name: DockerForge CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # =========================================================================
+  # Lint — Python (ruff) + TypeScript (ESLint)
+  # =========================================================================
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python linter
+        run: pip install ruff
+
+      - name: Lint Python
+        run: ruff check backend/
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install frontend dependencies
+        run: cd frontend && npm ci
+
+      - name: Lint TypeScript
+        run: cd frontend && npx next lint
+
+  # =========================================================================
+  # Build — Docker images
+  # =========================================================================
+  build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build backend image
+        run: docker build -t dockerforge-backend ./backend
+
+      - name: Build frontend image
+        run: docker build -t dockerforge-frontend ./frontend
+
+  # =========================================================================
+  # Docker Verification — Compose up + health check
+  # =========================================================================
+  docker-verify:
+    name: Docker Verification
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create .env file
+        run: |
+          echo "OPENAI_API_KEY=sk-test-placeholder" > .env
+          echo "NEXT_PUBLIC_API_URL=http://localhost:8000" >> .env
+
+      - name: Build and start services
+        run: docker compose up -d --build
+
+      - name: Wait for services to start
+        run: sleep 15
+
+      - name: Health check — Backend
+        run: |
+          curl -f http://localhost:8000/health || exit 1
+          echo "✅ Backend is healthy"
+
+      - name: Health check — Frontend
+        run: |
+          curl -f http://localhost:3000 || exit 1
+          echo "✅ Frontend is healthy"
+
+      - name: Check API docs available
+        run: |
+          curl -f http://localhost:8000/docs || exit 1
+          echo "✅ API docs accessible"
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
